@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eu te amo Adrio Victor</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;overflow:hidden;height:100vh;width:100vw;font-family:'Poppins',sans-serif}
+  canvas{position:fixed;top:0;left:0}
+  .center{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    text-align:center;z-index:10;pointer-events:none
+  }
+  h1{
+    font-family:'Great Vibes',cursive;
+    font-size:clamp(40px,8vw,95px);
+    color:#ff2e63;
+    text-shadow:0 0 20px #ff2e63,0 0 40px #ff2e63,0 0 80px #ff2e63;
+    animation: pulse 2s infinite ease-in-out;
+  }
+  p{
+    color:#fff;opacity:.8;margin-top:10px;letter-spacing:4px;
+    font-size:clamp(10px,2vw,14px);text-transform:uppercase
+  }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="center">
+  <h1>eu te amo<br>Adrio Victor</h1>
+  <p>meu universo é você</p>
+</div>
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let w,h;
+function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight}
+window.addEventListener('resize',resize);resize();
+
+const hearts=[];
+for(let i=0;i<120;i++){
+  hearts.push({
+    x:Math.random()*w,
+    y:Math.random()*h,
+    z:Math.random()*2+0.5,
+    size:Math.random()*18+5,
+    speed:Math.random()*0.8+0.2,
+    opacity:Math.random()*0.8+0.2
+  });
+}
+
+function drawHeart(x,y,size,color){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(size/15, size/15);
+  ctx.beginPath();
+  ctx.moveTo(0,6);
+  ctx.bezierCurveTo(0,-6,-12,-6,-12,2);
+  ctx.bezierCurveTo(-12,8,0,14,0,14);
+  ctx.bezierCurveTo(0,14,12,8,12,2);
+  ctx.bezierCurveTo(12,-6,0,-6,0,6);
+  ctx.closePath();
+  ctx.fillStyle=color;
+  ctx.shadowBlur=20;
+  ctx.shadowColor=color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function animate(){
+  ctx.fillStyle='rgba(0,0,0,0.3)';
+  ctx.fillRect(0,0,w,h);
+  
+  // estrelas de fundo
+  for(let i=0;i<2;i++){
+    ctx.fillStyle=`rgba(255,255,255,${Math.random()})`;
+    ctx.fillRect(Math.random()*w,Math.random()*h,1.2,1.2);
+  }
+
+  hearts.forEach(ht=>{
+    ht.y-=ht.speed*ht.z;
+    ht.x+=Math.sin(ht.y/100)*0.5;
+    if(ht.y<-20){ht.y=h+20;ht.x=Math.random()*w}
+    
+    const dist=Math.hypot(ht.x-w/2,ht.y-h/2);
+    const alpha=Math.max(0,1-dist/(w*0.9))*ht.opacity;
+    const color=`rgba(255,${40+Math.random()*60},${100+Math.random()*80},${alpha})`;
+    
+    drawHeart(ht.x,ht.y,ht.size*ht.z,color);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// corações ao clicar
+window.addEventListener('click',e=>{
+  for(let i=0;i<15;i++){
+    hearts.push({
+      x:e.clientX, y:e.clientY,
+      z:Math.random()*1.5+0.5,
+      size:Math.random()*20+10,
+      speed:Math.random()*2+1,
+      opacity:1
+    })
+  }
+})
+</script>
+</body>
+</html>
